@@ -28,3 +28,5 @@ agent-transcripts/
 terminals/
 
 *.local
+
+.vercel
