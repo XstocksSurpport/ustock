@@ -1,0 +1,1 @@
+{"ticker": "NEWTP", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "4.00%", "holders": [{"rank": 1, "name": "Iat Reinsurance Co Ltd.", "holderType": "机构", "stakePct": "0.28%", "shares": 80000, "asOf": "3/31/2026", "marketValue": "$1,960"}], "fetchedAt": "2026-06-03T01:52:59.078964+00:00", "sharesOutstanding": 28858920}

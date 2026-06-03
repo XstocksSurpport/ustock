@@ -1,0 +1,1 @@
+{"ticker": "DDT", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "0.03%", "holders": [{"rank": 1, "name": "Mark Sheptoff Financial Planning, Llc", "holderType": "机构", "stakePct": "0.02%", "shares": 2400, "asOf": "3/31/2026", "marketValue": "$63"}], "fetchedAt": "2026-06-03T01:54:12.575248+00:00", "sharesOutstanding": 15617070}

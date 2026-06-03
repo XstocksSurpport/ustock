@@ -1,0 +1,1 @@
+{"ticker": "NCEW", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "0.01%", "holders": [{"rank": 1, "name": "Ubs Group Ag", "holderType": "机构", "stakePct": "0.01%", "shares": 308, "asOf": "3/31/2026", "marketValue": "$6"}], "fetchedAt": "2026-06-03T02:00:42.919217+00:00", "sharesOutstanding": 3200000}

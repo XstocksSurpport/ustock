@@ -1,0 +1,1 @@
+{"ticker": "NAMI", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "0.00%", "holders": [{"rank": 1, "name": "Ubs Group Ag", "holderType": "机构", "stakePct": "0.00%", "shares": 847, "asOf": "3/31/2026", "marketValue": "$0"}], "fetchedAt": "2026-06-03T02:01:36.885992+00:00", "sharesOutstanding": 79071409}

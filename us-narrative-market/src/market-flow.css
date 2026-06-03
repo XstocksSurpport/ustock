@@ -1,0 +1,296 @@
+/* Bloomberg Terminal 风格 — 仅 Market Flow 草稿页 */
+
+.mflow-page {
+  min-height: 100vh;
+  background: #050608;
+  color: #e8eaed;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mflow-shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.mflow-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 0.75rem;
+}
+
+.mflow-brand {
+  font-weight: 700;
+  color: #f5a623;
+  letter-spacing: 0.04em;
+}
+
+.mflow-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(245, 166, 35, 0.15);
+  color: #f5a623;
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+}
+
+.mflow-back {
+  margin-left: auto;
+  color: #8b95a8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.mflow-back:hover {
+  color: #f5a623;
+}
+
+.mflow-terminal {
+  background: linear-gradient(165deg, #0c0f14 0%, #080a0d 55%, #060708 100%);
+  border: 1px solid #1e2633;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(245, 166, 35, 0.06),
+    0 24px 48px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.mflow-terminal-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #11151c;
+  border-bottom: 1px solid #1e2633;
+}
+
+.mflow-terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a3344;
+}
+
+.mflow-terminal-dot--accent {
+  background: #f5a623;
+  box-shadow: 0 0 8px rgba(245, 166, 35, 0.5);
+}
+
+.mflow-headline {
+  padding: 18px 20px 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #f5a623;
+  text-transform: uppercase;
+}
+
+.mflow-hero {
+  padding: 12px 20px 22px;
+  border-bottom: 1px solid #1a2230;
+  text-align: center;
+}
+
+.mflow-hero-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b7689;
+  margin-bottom: 6px;
+}
+
+.mflow-hero-value {
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-family: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+.mflow-hero-value.up {
+  color: #3dd68c;
+  text-shadow: 0 0 32px rgba(61, 214, 140, 0.25);
+}
+
+.mflow-hero-sub {
+  margin-top: 8px;
+  font-size: 0.5625rem;
+  color: #4d5868;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-bottom: 1px solid #1a2230;
+}
+
+.mflow-panel {
+  padding: 14px 16px 16px;
+  min-width: 0;
+  border-right: 1px solid #1a2230;
+}
+
+.mflow-panel:last-child {
+  border-right: none;
+}
+
+.mflow-panel-title {
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #8b95a8;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.mflow-table-head,
+.mflow-table-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mflow-table-head {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #4d5868;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #151b24;
+  margin-bottom: 4px;
+}
+
+.mflow-table-body {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mflow-table-row {
+  padding: 5px 0;
+  font-size: 0.75rem;
+}
+
+.mflow-ticker {
+  font-weight: 700;
+  color: #d4dae3;
+  font-family: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+.mflow-flow {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+.mflow-flow.up {
+  color: #3dd68c;
+}
+
+.mflow-flow.down {
+  color: #f0616e;
+}
+
+.mflow-sector-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mflow-sector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.6875rem;
+  border-bottom: 1px solid #121820;
+}
+
+.mflow-sector-row:last-child {
+  border-bottom: none;
+}
+
+.mflow-sector-name {
+  font-weight: 600;
+  color: #c5ccd6;
+}
+
+.mflow-sector-arrow {
+  font-size: 0.625rem;
+  font-weight: 800;
+}
+
+.mflow-sector-arrow.up {
+  color: #3dd68c;
+}
+
+.mflow-sector-arrow.down {
+  color: #f0616e;
+}
+
+.mflow-narrative {
+  padding: 18px 20px 22px;
+  background: rgba(245, 166, 35, 0.04);
+  border-top: 1px solid rgba(245, 166, 35, 0.12);
+}
+
+.mflow-narrative-title {
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #f5a623;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.mflow-narrative-text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #e8eaed;
+  font-weight: 500;
+  max-width: 52em;
+}
+
+.mflow-footnote {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.625rem;
+  color: #4d5868;
+}
+
+.mflow-page .up {
+  color: #3dd68c;
+}
+
+.mflow-page .down {
+  color: #f0616e;
+}
+
+@media (max-width: 720px) {
+  .mflow-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mflow-panel {
+    border-right: none;
+    border-bottom: 1px solid #1a2230;
+  }
+
+  .mflow-panel:last-child {
+    border-bottom: none;
+  }
+
+  .mflow-hero-value {
+    font-size: 2.125rem;
+  }
+}

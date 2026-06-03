@@ -1,0 +1,1 @@
+{"ticker": "OXLCI", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "1.74%", "holders": [{"rank": 1, "name": "Iat Reinsurance Co Ltd.", "holderType": "机构", "stakePct": "—", "shares": 80000, "asOf": "3/31/2026", "marketValue": "$2,060"}], "fetchedAt": "2026-06-03T02:09:21.128216+00:00", "sharesOutstanding": 5000000}

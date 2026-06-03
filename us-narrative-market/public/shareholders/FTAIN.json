@@ -1,0 +1,1 @@
+{"ticker": "FTAIN", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "0.75%", "holders": [{"rank": 1, "name": "Shikiar Asset Management Inc", "holderType": "机构", "stakePct": "0.03%", "shares": 31700, "asOf": "3/31/2026", "marketValue": "$792"}], "fetchedAt": "2026-06-03T01:50:07.222910+00:00", "sharesOutstanding": 102582972}

@@ -1,0 +1,1 @@
+{"ticker": "FTAIM", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "5.38%", "holders": [{"rank": 1, "name": "Shikiar Asset Management Inc", "holderType": "机构", "stakePct": "0.16%", "shares": 160930, "asOf": "3/31/2026", "marketValue": "$4,298"}], "fetchedAt": "2026-06-03T01:50:00.767165+00:00", "sharesOutstanding": 102582971}

@@ -1,0 +1,1 @@
+{"ticker": "MBINM", "source": "Nasdaq Institutional Holdings (13F)", "asOf": "3/31/2026", "institutionalOwnershipPct": "0.07%", "holders": [{"rank": 1, "name": "Archer Investment Corp", "holderType": "机构", "stakePct": "0.01%", "shares": 4000, "asOf": "3/31/2026", "marketValue": "$102"}], "fetchedAt": "2026-06-03T01:51:51.990830+00:00", "sharesOutstanding": 45935408}
