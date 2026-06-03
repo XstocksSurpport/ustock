@@ -3,22 +3,33 @@ import type { Stock } from "../types";
 import { nameZhFor } from "../stockNames";
 import { changeClass, changeStr, formatMcap, formatTurnover24h } from "../utils";
 import { StockLogo } from "./StockLogo";
+import { WatchlistStar } from "./WatchlistStar";
 
 interface StockGridRowProps {
   stock: Stock;
   rankLabel: number;
   onOpen: (stock: Stock) => void;
+  watchlisted?: boolean;
+  onToggleWatchlist?: (ticker: string) => void;
 }
 
 export const StockGridRow = memo(function StockGridRow({
   stock: s,
   rankLabel,
   onOpen,
+  watchlisted = false,
+  onToggleWatchlist,
 }: StockGridRowProps) {
   return (
     <div className="stock-grid-row" role="row">
       <span className="cell-rank">{rankLabel}</span>
       <div className="cell-code">
+        {onToggleWatchlist ? (
+          <WatchlistStar
+            active={watchlisted}
+            onToggle={() => onToggleWatchlist(s.ticker)}
+          />
+        ) : null}
         <button
           type="button"
           className="stock-cell stock-cell-btn"

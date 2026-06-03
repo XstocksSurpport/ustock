@@ -12,6 +12,9 @@ interface VirtualStockGridBodyProps {
   rankByIndex: boolean;
   onOpen: (stock: Stock) => void;
   listKey: string;
+  emptyMessage?: string;
+  isWatchlisted?: (ticker: string) => boolean;
+  onToggleWatchlist?: (ticker: string) => void;
 }
 
 export function VirtualStockGridBody({
@@ -19,6 +22,9 @@ export function VirtualStockGridBody({
   rankByIndex,
   onOpen,
   listKey,
+  emptyMessage = "未找到相关股票",
+  isWatchlisted,
+  onToggleWatchlist,
 }: VirtualStockGridBodyProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -44,7 +50,7 @@ export function VirtualStockGridBody({
   }, [listKey]);
 
   if (stocks.length === 0) {
-    return <div className="stock-grid-empty">未找到相关股票</div>;
+    return <div className="stock-grid-empty">{emptyMessage}</div>;
   }
 
   const totalH = stocks.length * STOCK_ROW_HEIGHT;
@@ -73,6 +79,8 @@ export function VirtualStockGridBody({
                 stock={s}
                 rankLabel={rankByIndex ? index + 1 : s.rank}
                 onOpen={onOpen}
+                watchlisted={isWatchlisted?.(s.ticker)}
+                onToggleWatchlist={onToggleWatchlist}
               />
             );
           })}

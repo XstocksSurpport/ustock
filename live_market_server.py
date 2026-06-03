@@ -2226,6 +2226,54 @@ def api_market_earnings_zone(refresh: bool = False) -> dict[str, Any]:
     return {"data": data}
 
 
+@app.get("/api/market/capital-flow-leaders")
+def api_capital_flow_leaders(refresh: bool = False) -> dict[str, Any]:
+    from stock_money_flow import (
+        build_capital_flow_leaders_fast,
+        capital_flow_cache_stale,
+        is_capital_flow_rebuilding,
+        load_capital_flow_cached,
+        schedule_capital_flow_rebuild,
+    )
+    from zone_snapshots import load_public_zone, sync_zone_snapshots
+
+    with _lock:
+        stocks = list((_state.get("payload") or {}).get("stocks") or [])
+    if not stocks:
+        data = get_payload()
+        stocks = data.get("stocks") or []
+
+    def _after_rebuild() -> None:
+        try:
+            sync_zone_snapshots()
+        except Exception:
+            pass
+
+    data: dict[str, Any] | None = None
+    if not refresh:
+        pub = load_public_zone("capital_flow_leaders.json")
+        if pub and pub.get("leaders"):
+            data = pub
+        if not data:
+            data = load_capital_flow_cached()
+    if not data and stocks:
+        data = build_capital_flow_leaders_fast(stocks)
+
+    stale = refresh or capital_flow_cache_stale()
+    loading = is_capital_flow_rebuilding()
+    if stocks and (stale or not (data and data.get("leaders"))):
+        if schedule_capital_flow_rebuild(stocks, refresh=refresh, on_done=_after_rebuild):
+            loading = True
+
+    if not data:
+        data = {
+            "leaders": [],
+            "source": "Yahoo Finance · Chaikin 资金流向",
+        }
+
+    return {"data": data, "loading": loading}
+
+
 @app.get("/api/market/fear-greed")
 def api_market_fear_greed(refresh: bool = False) -> dict[str, Any]:
     from fear_greed import build_fear_greed_payload, load_fear_greed_cached
@@ -2459,8 +2507,55 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"政策专区刷新失败: {e}", flush=True)
 
+    def _boot_capital_flow() -> None:
+        import time as _time
+
+        for _ in range(24):
+            with _lock:
+                stocks = list((_state.get("payload") or {}).get("stocks") or [])
+            if stocks:
+                break
+            _time.sleep(5)
+        if not stocks:
+            return
+        try:
+            from stock_money_flow import schedule_capital_flow_rebuild
+            from zone_snapshots import sync_zone_snapshots
+
+            schedule_capital_flow_rebuild(
+                stocks,
+                refresh=False,
+                on_done=sync_zone_snapshots,
+            )
+            print("资金流向后台构建已启动", flush=True)
+        except Exception as e:
+            print(f"资金流向构建失败: {e}", flush=True)
+
+    def _capital_flow_loop() -> None:
+        import time as _time
+
+        while True:
+            _time.sleep(int(os.environ.get("CAPITAL_FLOW_REFRESH_SEC", str(45 * 60))))
+            try:
+                with _lock:
+                    stocks = list((_state.get("payload") or {}).get("stocks") or [])
+                if not stocks:
+                    continue
+                from stock_money_flow import schedule_capital_flow_rebuild
+                from zone_snapshots import sync_zone_snapshots
+
+                schedule_capital_flow_rebuild(
+                    stocks,
+                    refresh=True,
+                    on_done=sync_zone_snapshots,
+                )
+            except Exception as e:
+                print(f"资金流向定时刷新失败: {e}", flush=True)
+
     threading.Thread(target=_boot_refresh, daemon=True).start()
     threading.Thread(target=_boot_zones, daemon=True).start()
+    threading.Thread(target=_boot_capital_flow, daemon=True).start()
+    threading.Thread(target=_capital_flow_loop, daemon=True).start()
     threading.Thread(target=_policy_zone_loop, daemon=True).start()
     threading.Thread(target=refresh_loop, daemon=True).start()
     print(

@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { CapitalFlowLeadersChart } from "./components/CapitalFlowLeadersChart";
 import { CpiZoneCard } from "./components/CpiZoneCard";
 import { EarningsZoneCard } from "./components/EarningsZoneCard";
 import { PolicyZoneCard } from "./components/PolicyZoneCard";
@@ -47,6 +48,7 @@ import {
 
 } from "./utils";
 import { useFearGreed } from "./useFearGreed";
+import { useWatchlist, WATCHLIST_FILTER_ID } from "./watchlist";
 
 
 
@@ -116,6 +118,8 @@ export default function App() {
   const fearGreed = useFearGreed();
   const fgScore = fearGreed.score;
   const fgLabel = fearGreed.label;
+  const { tickers: watchlist, toggle: toggleWatchlist, isIn: isWatchlisted, count: watchlistCount } =
+    useWatchlist();
   const applyMarketBody = useCallback((body: MarketApiResponse) => {
     if (!body.data?.stocks?.length) return false;
     const enriched = {
@@ -252,10 +256,10 @@ export default function App() {
 
 
 
-    if (sectorFilter) {
-
+    if (sectorFilter === WATCHLIST_FILTER_ID) {
+      list = list.filter((s) => watchlist.has(s.ticker.toUpperCase()));
+    } else if (sectorFilter) {
       list = list.filter((s) => s.sectors.includes(sectorFilter));
-
     }
 
 
@@ -273,9 +277,9 @@ export default function App() {
     }
 
     return list;
-  }, [data, sectorFilter, search, columnSort, nameZhReady]);
+  }, [data, sectorFilter, search, columnSort, nameZhReady, watchlist]);
 
-  const listKey = `${columnSort.key ?? ""}|${columnSort.dir ?? ""}|${search}|${sectorFilter ?? ""}|${filteredStocks.length}`;
+  const listKey = `${columnSort.key ?? ""}|${columnSort.dir ?? ""}|${search}|${sectorFilter ?? ""}|${watchlistCount}|${filteredStocks.length}`;
 
   const setSearchValue = useCallback((value: string) => {
     if (!value.trim()) {
@@ -444,6 +448,21 @@ export default function App() {
 
           </button>
 
+          <button
+            type="button"
+            className={`tag ${sectorFilter === WATCHLIST_FILTER_ID ? "active" : ""}`}
+            onClick={() =>
+              setSectorFilter((prev) =>
+                prev === WATCHLIST_FILTER_ID ? null : WATCHLIST_FILTER_ID,
+              )
+            }
+          >
+            自选
+            {watchlistCount > 0 ? (
+              <span className="tag-count">{watchlistCount}</span>
+            ) : null}
+          </button>
+
           {sectors.map((s) => (
 
             <button
@@ -530,6 +549,13 @@ export default function App() {
                   rankByIndex={isFiltering || customSortActive}
                   onOpen={openStock}
                   listKey={`${listKey}|h${boardHeight}`}
+                  emptyMessage={
+                    sectorFilter === WATCHLIST_FILTER_ID
+                      ? "暂无自选股票，点击列表或详情中的 ☆ 添加收藏"
+                      : "未找到相关股票"
+                  }
+                  isWatchlisted={isWatchlisted}
+                  onToggleWatchlist={toggleWatchlist}
                 />
               </div>
               <p className="table-foot">共 {filteredStocks.length} 条</p>
@@ -541,58 +567,15 @@ export default function App() {
 
           <aside ref={asideRef}>
 
-            <div className="panel" id="narrative">
-
-              <h2>热门赛道</h2>
-
-              {sectors.slice(0, 8).map((s) => (
-
-                <div
-
-                  key={s.id}
-
-                  className="sector-item"
-
-                  role="button"
-
-                  tabIndex={0}
-
-                  onClick={() => onSectorClick(s.id)}
-
-                  onKeyDown={(e) => e.key === "Enter" && onSectorClick(s.id)}
-
-                >
-
-                  <div className="sector-left">
-
-                    <span className="sector-dot" style={{ background: s.color }} />
-
-                    <div>
-
-                      <div style={{ fontWeight: 600 }}>{s.label}</div>
-
-                      <div className="sector-meta">{s.count} 只</div>
-
-                    </div>
-
-                  </div>
-
-                  <div style={{ textAlign: "right" }}>
-
-                    <div className={changeClass(s.avgChange24h)}>
-
-                      {changeStr(s.avgChange24h)}
-
-                    </div>
-
-                    <div className="sector-meta">{formatFlow(s.flow24h)}</div>
-
-                  </div>
-
-                </div>
-
-              ))}
-
+            <div className="panel panel--capital-flow" id="capital-flow">
+              <CapitalFlowLeadersChart
+                onOpenTicker={(tk) => {
+                  const s = data.stocks.find(
+                    (x) => x.ticker.toUpperCase() === tk.toUpperCase(),
+                  );
+                  if (s) openStock(s);
+                }}
+              />
             </div>
 
 
@@ -677,7 +660,12 @@ export default function App() {
       </footer>
 
       {selectedStock && (
-        <StockDetailModal stock={selectedStock} onClose={() => setSelectedStock(null)} />
+        <StockDetailModal
+          stock={selectedStock}
+          onClose={() => setSelectedStock(null)}
+          watchlisted={isWatchlisted(selectedStock.ticker)}
+          onToggleWatchlist={() => toggleWatchlist(selectedStock.ticker)}
+        />
       )}
 
     </div>

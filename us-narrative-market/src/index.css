@@ -1347,6 +1347,46 @@ aside .panel:last-child {
   background: #f0f4ff;
 }
 
+.tag-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  background: rgba(91, 110, 245, 0.12);
+  color: var(--accent);
+}
+
+.tag.active .tag-count {
+  background: rgba(91, 110, 245, 0.2);
+}
+
+.watchlist-star {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  color: #94a3b8;
+  font-size: 1rem;
+}
+
+.watchlist-star--md {
+  font-size: 1.35rem;
+  padding: 4px;
+}
+
+.watchlist-star.is-active {
+  color: #f59e0b;
+}
+
+.watchlist-star:hover {
+  color: #f59e0b;
+}
+
 /* Stock grid：# | 代码 | 全球24h成交额 | 价格 | 24h% | 市值 */
 .stock-grid {
   width: 100%;
@@ -1496,8 +1536,16 @@ aside .panel:last-child {
 }
 
 .stock-grid-row .cell-code {
+  display: flex;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
   overflow: hidden;
+}
+
+.stock-grid-row .cell-code .stock-cell-btn {
+  flex: 1;
+  min-width: 0;
 }
 
 .stock-grid-empty {
@@ -1718,6 +1766,170 @@ aside .panel:last-child {
   font-size: 0.9375rem;
   font-weight: 700;
   margin-bottom: 12px;
+}
+
+.panel--capital-flow {
+  padding: 14px 14px 12px;
+}
+
+.capital-flow-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.capital-flow-head {
+  margin-bottom: 10px;
+}
+
+.capital-flow-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.capital-flow-sub {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.capital-flow-empty {
+  margin: 24px 0 8px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.capital-flow-plot {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  padding-bottom: 26px;
+}
+
+.capital-flow-grid {
+  position: absolute;
+  inset: 0 0 22px 2.75rem;
+  pointer-events: none;
+}
+
+.capital-flow-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed #e2e8f0;
+  transform: translateX(-50%);
+}
+
+.capital-flow-grid-line.is-zero {
+  border-left: 1px solid #cbd5e1;
+  border-left-style: solid;
+}
+
+.capital-flow-rows {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 0 0;
+}
+
+.capital-flow-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+}
+
+.capital-flow-ticker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: default;
+  font-family: inherit;
+}
+
+button.capital-flow-ticker {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+button.capital-flow-ticker:hover {
+  text-decoration: underline;
+}
+
+.capital-flow-bar-track {
+  position: relative;
+  height: 14px;
+  min-width: 0;
+}
+
+.capital-flow-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.capital-flow-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: #4dabf7;
+  min-width: 4px;
+  transition: width 0.35s ease;
+}
+
+.capital-flow-bar.in {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.capital-flow-bar.out {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.capital-flow-axis {
+  position: absolute;
+  left: 2.75rem;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+}
+
+.capital-flow-axis-tick {
+  position: absolute;
+  font-size: 0.625rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.capital-flow-axis-tick.align-start {
+  transform: translateX(0);
+}
+
+.capital-flow-axis-tick.align-center {
+  transform: translateX(-50%);
+}
+
+.capital-flow-axis-tick.align-end {
+  transform: translateX(-100%);
 }
 
 .sector-item {

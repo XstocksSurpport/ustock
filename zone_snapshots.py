@@ -14,12 +14,14 @@ FRED_MACRO_CACHE = ROOT / "cache" / "fred_macro.json"
 POLICY_CACHE = ROOT / "cache" / "policy_zone.json"
 EARNINGS_CACHE = ROOT / "cache" / "earnings_zone.json"
 FEAR_GREED_CACHE = ROOT / "cache" / "fear_greed.json"
+CAPITAL_FLOW_CACHE = ROOT / "cache" / "capital_flow_leaders.json"
 
 ZONE_FILES = {
     "cpi_zone.json": FRED_MACRO_CACHE,
     "policy_zone.json": POLICY_CACHE,
     "earnings_zone.json": EARNINGS_CACHE,
     "fear_greed.json": FEAR_GREED_CACHE,
+    "capital_flow_leaders.json": CAPITAL_FLOW_CACHE,
 }
 
 

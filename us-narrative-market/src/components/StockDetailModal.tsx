@@ -15,10 +15,13 @@ import { FilingsSheet } from "./FilingsSheet";
 import { ShareholderSheet } from "./ShareholderSheet";
 import { StockDetailChart } from "./StockDetailChart";
 import { StockLogo } from "./StockLogo";
+import { WatchlistStar } from "./WatchlistStar";
 
 interface StockDetailModalProps {
   stock: Stock;
   onClose: () => void;
+  watchlisted?: boolean;
+  onToggleWatchlist?: () => void;
 }
 
 type LiveFundamentals = {
@@ -30,7 +33,12 @@ type LiveFundamentals = {
   turnover?: number;
 };
 
-export function StockDetailModal({ stock, onClose }: StockDetailModalProps) {
+export function StockDetailModal({
+  stock,
+  onClose,
+  watchlisted = false,
+  onToggleWatchlist,
+}: StockDetailModalProps) {
   const [range, setRange] = useState<ChartRange>(DEFAULT_CHART_RANGE);
   const [quotesReady, setQuotesReady] = useState(0);
   const [liveFund, setLiveFund] = useState<LiveFundamentals | null>(null);
@@ -101,6 +109,14 @@ export function StockDetailModal({ stock, onClose }: StockDetailModalProps) {
 
         <div className="modal-head">
           <StockLogo ticker={stock.ticker} size={36} />
+          {onToggleWatchlist ? (
+            <WatchlistStar
+              active={watchlisted}
+              onToggle={onToggleWatchlist}
+              size="md"
+              className="modal-watchlist-star"
+            />
+          ) : null}
           <div className="modal-head-mid">
             <div className="modal-ticker">{stock.ticker}</div>
             <div className="modal-name">{nameZhFor(stock.ticker, stock) || detail.name}</div>
