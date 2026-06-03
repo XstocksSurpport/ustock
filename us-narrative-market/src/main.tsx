@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import MarketFlowDraft from "./pages/MarketFlowDraft";
 import "./index.css";
+import "./mobile.css";
 
 const isMarketFlowDraft =
   typeof window !== "undefined" &&

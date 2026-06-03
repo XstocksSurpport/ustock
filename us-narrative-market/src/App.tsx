@@ -15,9 +15,8 @@ import { PolicyZoneCard } from "./components/PolicyZoneCard";
 import { GoogleAuth } from "./components/GoogleAuth";
 import { Logo } from "./components/Logo";
 
-import { SortableColumnHeader } from "./components/SortableColumnHeader";
+import { StockBoard } from "./components/StockBoard";
 import { StockDetailModal } from "./components/StockDetailModal";
-import { VirtualStockGridBody } from "./components/VirtualStockGridBody";
 import {
   applyColumnSort,
   applyTabDefaultSort,
@@ -36,8 +35,6 @@ import type { MarketApiResponse, MarketData, Stock } from "./types";
 
 import {
 
-  SECTOR_LABELS,
-
   changeClass,
 
   changeStr,
@@ -49,6 +46,11 @@ import {
 } from "./utils";
 import { useFearGreed } from "./useFearGreed";
 import { useWatchlist, WATCHLIST_FILTER_ID } from "./watchlist";
+import { MobileHero } from "./components/mobile/MobileHero";
+import { MobileNarrativeList } from "./components/mobile/MobileNarrativeList";
+import { MobileHomeSearch } from "./components/mobile/MobileHomeSearch";
+import { MobilePage } from "./components/mobile/MobilePage";
+import { MobileTabBar, type MobileTabId } from "./components/mobile/MobileTabBar";
 
 
 
@@ -112,8 +114,10 @@ export default function App() {
   const [loadError, setLoadError] = useState(false);
 
   const [nameZhReady, setNameZhReady] = useState(0);
+  const [mobileTab, setMobileTab] = useState<MobileTabId>("home");
 
   const asideRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [boardHeight, setBoardHeight] = useState(0);
   const fearGreed = useFearGreed();
   const fgScore = fearGreed.score;
@@ -302,6 +306,10 @@ export default function App() {
   useLayoutEffect(() => {
     const aside = asideRef.current;
     if (!aside || !data) return;
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches) {
+      setBoardHeight(0);
+      return;
+    }
 
     const measure = () => {
       const h = Math.ceil(aside.getBoundingClientRect().height);
@@ -320,6 +328,28 @@ export default function App() {
 
   const onSectorClick = useCallback((id: string) => {
     setSectorFilter((prev) => (prev === id ? null : id));
+  }, []);
+
+  const handleMobileTab = useCallback((tab: MobileTabId) => {
+    setMobileTab(tab);
+    if (tab === "watchlist") {
+      setSectorFilter(WATCHLIST_FILTER_ID);
+      return;
+    }
+    if (tab === "explore") {
+      setSectorFilter((prev) => (prev === WATCHLIST_FILTER_ID ? null : prev));
+      requestAnimationFrame(() => searchInputRef.current?.focus());
+    }
+  }, []);
+
+  const onMobileSectorTap = useCallback((id: string) => {
+    setSectorFilter((prev) => (prev === id ? null : id));
+    setMobileTab("explore");
+  }, []);
+
+  const onMobileWatchlistTag = useCallback(() => {
+    setSectorFilter(WATCHLIST_FILTER_ID);
+    setMobileTab("watchlist");
   }, []);
 
 
@@ -354,9 +384,95 @@ export default function App() {
 
   const { meta, sectors, history = [] } = data;
 
+  const openTicker = (tk: string) => {
+    const s = data.stocks.find((x) => x.ticker.toUpperCase() === tk.toUpperCase());
+    if (s) openStock(s);
+  };
+
+  const stockBoardEl = (
+    <StockBoard
+      filteredStocks={filteredStocks}
+      listKey={listKey}
+      boardHeight={boardHeight}
+      columnSort={columnSort}
+      sectorFilter={sectorFilter}
+      isFiltering={isFiltering}
+      customSortActive={customSortActive}
+      onToggleSort={toggleColumnSort}
+      onOpen={openStock}
+      isWatchlisted={isWatchlisted}
+      onToggleWatchlist={toggleWatchlist}
+    />
+  );
+
+  const sectorFlowAside = (
+    <>
+      <div className="panel panel--capital-flow" id="capital-flow">
+        <CapitalFlowLeadersChart onOpenTicker={openTicker} />
+      </div>
+      <div className="panel">
+        <h2>赛道资金</h2>
+        {sectors
+          .slice()
+          .sort((a, b) => b.flow24h - a.flow24h)
+          .slice(0, 6)
+          .map((s) => (
+            <div key={s.id} className="sector-item">
+              <span style={{ fontWeight: 500 }}>{s.label}</span>
+              <span className={changeClass(s.flow24h)}>{formatFlow(s.flow24h)}</span>
+            </div>
+          ))}
+      </div>
+    </>
+  );
+
+  const tagRow = (rowClass: string, mobileTags?: boolean) => (
+    <div className={rowClass}>
+      <button
+        type="button"
+        className={`tag ${sectorFilter === null ? "active" : ""}`}
+        onClick={() => {
+          setSectorFilter(null);
+          if (mobileTags) setMobileTab("explore");
+        }}
+      >
+        全部
+      </button>
+      <button
+        type="button"
+        className={`tag ${sectorFilter === WATCHLIST_FILTER_ID ? "active" : ""}`}
+        onClick={() =>
+          mobileTags
+            ? onMobileWatchlistTag()
+            : setSectorFilter((prev) =>
+                prev === WATCHLIST_FILTER_ID ? null : WATCHLIST_FILTER_ID,
+              )
+        }
+      >
+        自选
+        {watchlistCount > 0 ? <span className="tag-count">{watchlistCount}</span> : null}
+      </button>
+      {sectors.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          className={`tag ${sectorFilter === s.id ? "active" : ""}`}
+          onClick={() =>
+            mobileTags ? onMobileSectorTap(s.id) : onSectorClick(s.id)
+          }
+        >
+          {s.label}{" "}
+          <span className={changeClass(s.avgChange24h)}>{changeStr(s.avgChange24h)}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  const stocksTabActive = mobileTab === "watchlist" || mobileTab === "explore";
+
   return (
 
-    <div className="app">
+    <div className="app" data-mobile-tab={mobileTab}>
 
       <header className="header">
 
@@ -378,13 +494,10 @@ export default function App() {
             </svg>
 
             <input
-
+              ref={searchInputRef}
               placeholder="代码 / 中文名 / 英文名，如 NVDA、英伟达"
-
               value={search}
-
               onChange={(e) => setSearchValue(e.target.value)}
-
             />
 
             {search ? (
@@ -400,7 +513,7 @@ export default function App() {
 
           </div>
 
-          <div className="header-actions">
+          <div className="header-actions" id="section-profile">
             <GoogleAuth />
           </div>
 
@@ -408,214 +521,66 @@ export default function App() {
 
       </header>
 
-
+      <div className="mobile-home-search-wrap mobile-only">
+        <MobileHomeSearch
+          value={search}
+          onChange={setSearchValue}
+          onClear={() => setSearchValue("")}
+          onActivate={() => {
+            handleMobileTab("explore");
+            requestAnimationFrame(() => searchInputRef.current?.focus());
+          }}
+        />
+      </div>
 
       <div className="container">
 
-        <div className="summary-row">
-
-          <CpiZoneCard />
-
-          <PolicyZoneCard />
-
-          <EarningsZoneCard
-            stocks={data?.stocks ?? []}
-            onOpenTicker={(tk) => {
-              const s = data?.stocks.find(
-                (x) => x.ticker.toUpperCase() === tk.toUpperCase()
-              );
-              if (s) openStock(s);
-            }}
-          />
-
-        </div>
-
-
-
-        <div className="tag-row">
-
-          <button
-
-            type="button"
-
-            className={`tag ${sectorFilter === null ? "active" : ""}`}
-
-            onClick={() => setSectorFilter(null)}
-
-          >
-
-            全部
-
-          </button>
-
-          <button
-            type="button"
-            className={`tag ${sectorFilter === WATCHLIST_FILTER_ID ? "active" : ""}`}
-            onClick={() =>
-              setSectorFilter((prev) =>
-                prev === WATCHLIST_FILTER_ID ? null : WATCHLIST_FILTER_ID,
-              )
-            }
-          >
-            自选
-            {watchlistCount > 0 ? (
-              <span className="tag-count">{watchlistCount}</span>
-            ) : null}
-          </button>
-
-          {sectors.map((s) => (
-
-            <button
-
-              key={s.id}
-
-              type="button"
-
-              className={`tag ${sectorFilter === s.id ? "active" : ""}`}
-
-              onClick={() => onSectorClick(s.id)}
-
-            >
-
-              {s.label}{" "}
-
-              <span className={changeClass(s.avgChange24h)}>
-
-                {changeStr(s.avgChange24h)}
-
-              </span>
-
-            </button>
-
-          ))}
-
-        </div>
-
-
-
-        <div className="main-grid">
-
-          <div
-            className="stock-list-col"
-            style={boardHeight > 0 ? { height: boardHeight } : undefined}
-          >
-
-            <div className="table-wrap">
-              <div className="stock-grid" role="table">
-                <div className="stock-grid-row stock-grid-head" role="row">
-                  <span className="cell-rank" role="columnheader">
-                    #
-                  </span>
-                  <SortableColumnHeader
-                    label="代码"
-                    active={columnSort.key === "ticker"}
-                    direction={columnSort.key === "ticker" ? columnSort.dir : null}
-                    onSort={() => toggleColumnSort("ticker")}
-                  />
-                  <SortableColumnHeader
-                    label="全球24h成交额"
-                    className="cell-turnover-h"
-                    align="right"
-                    active={columnSort.key === "turnover"}
-                    direction={columnSort.key === "turnover" ? columnSort.dir : null}
-                    onSort={() => toggleColumnSort("turnover")}
-                  />
-                  <SortableColumnHeader
-                    label="价格"
-                    align="right"
-                    active={columnSort.key === "price"}
-                    direction={columnSort.key === "price" ? columnSort.dir : null}
-                    onSort={() => toggleColumnSort("price")}
-                  />
-                  <SortableColumnHeader
-                    label="24h %"
-                    align="right"
-                    active={columnSort.key === "change24h"}
-                    direction={columnSort.key === "change24h" ? columnSort.dir : null}
-                    onSort={() => toggleColumnSort("change24h")}
-                  />
-                  <SortableColumnHeader
-                    label="市值"
-                    className="cell-mcap-h"
-                    align="right"
-                    active={columnSort.key === "marketCap"}
-                    direction={columnSort.key === "marketCap" ? columnSort.dir : null}
-                    onSort={() => toggleColumnSort("marketCap")}
-                  />
-                </div>
-
-                <VirtualStockGridBody
-                  stocks={filteredStocks}
-                  rankByIndex={isFiltering || customSortActive}
-                  onOpen={openStock}
-                  listKey={`${listKey}|h${boardHeight}`}
-                  emptyMessage={
-                    sectorFilter === WATCHLIST_FILTER_ID
-                      ? "暂无自选股票，点击列表或详情中的 ☆ 添加收藏"
-                      : "未找到相关股票"
-                  }
-                  isWatchlisted={isWatchlisted}
-                  onToggleWatchlist={toggleWatchlist}
-                />
-              </div>
-              <p className="table-foot">共 {filteredStocks.length} 条</p>
-            </div>
-
+        <div className="desktop-layout">
+          <div className="summary-row" id="section-zones">
+            <CpiZoneCard />
+            <PolicyZoneCard />
+            <EarningsZoneCard stocks={data.stocks} onOpenTicker={openTicker} />
           </div>
 
+          {tagRow("tag-row", false)}
 
-
-          <aside ref={asideRef}>
-
-            <div className="panel panel--capital-flow" id="capital-flow">
-              <CapitalFlowLeadersChart
-                onOpenTicker={(tk) => {
-                  const s = data.stocks.find(
-                    (x) => x.ticker.toUpperCase() === tk.toUpperCase(),
-                  );
-                  if (s) openStock(s);
-                }}
-              />
-            </div>
-
-
-
-            <div className="panel">
-
-              <h2>赛道资金</h2>
-
-              {sectors
-
-                .slice()
-
-                .sort((a, b) => b.flow24h - a.flow24h)
-
-                .slice(0, 6)
-
-                .map((s) => (
-
-                  <div key={s.id} className="sector-item">
-
-                    <span style={{ fontWeight: 500 }}>{s.label}</span>
-
-                    <span className={changeClass(s.flow24h)}>
-
-                      {formatFlow(s.flow24h)}
-
-                    </span>
-
+          <div className="main-grid" id="section-stocks">
+            {stockBoardEl}
+            <aside ref={asideRef}>
+              {sectorFlowAside}
+              <div className="panel adv-dec-panel">
+                <h2>涨跌家数</h2>
+                <div className="adv-dec-stats">
+                  <div className="adv-dec-stat up">
+                    <span className="adv-dec-stat-label">上涨</span>
+                    <span className="adv-dec-stat-value">{meta.advancers}</span>
                   </div>
+                  <div className="adv-dec-stat down">
+                    <span className="adv-dec-stat-label">下跌</span>
+                    <span className="adv-dec-stat-value">{meta.decliners}</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
 
-                ))}
-
-            </div>
-
-
-
-            <div className="panel adv-dec-panel">
-
-              <h2>涨跌家数</h2>
-
+        <div className="mobile-layout mobile-only">
+          <MobilePage active={mobileTab === "home"}>
+            <div className="mobile-home-stack">
+              <PolicyZoneCard />
+              <EarningsZoneCard stocks={data.stocks} onOpenTicker={openTicker} />
+              <div className="mobile-home-hero-wrap">
+                <MobileHero
+                  sectors={sectors}
+                  avgChange24h={meta.avgChange24h}
+                  fearScore={fgScore}
+                  onSectorTap={onMobileSectorTap}
+                />
+              </div>
+              <CpiZoneCard />
+              <div className="mobile-adv-panel">
+                <h3>涨跌数</h3>
               <div className="adv-dec-stats">
                 <div className="adv-dec-stat up">
                   <span className="adv-dec-stat-label">上涨</span>
@@ -626,11 +591,60 @@ export default function App() {
                   <span className="adv-dec-stat-value">{meta.decliners}</span>
                 </div>
               </div>
-
+              </div>
             </div>
+          </MobilePage>
 
-          </aside>
+          <MobilePage active={mobileTab === "markets"}>
+            <MobileNarrativeList
+              sectors={sectors}
+              activeId={
+                sectorFilter && sectorFilter !== WATCHLIST_FILTER_ID ? sectorFilter : null
+              }
+              onSectorTap={onMobileSectorTap}
+            />
+            {tagRow("tag-row mobile-markets-tags", true)}
+            <div className="mobile-markets-aside">{sectorFlowAside}</div>
+          </MobilePage>
 
+          <MobilePage active={stocksTabActive} fill>
+            <div className="mobile-stock-shell">
+              <div className="main-grid">{stockBoardEl}</div>
+            </div>
+          </MobilePage>
+
+          <MobilePage active={mobileTab === "profile"}>
+            <div className="mobile-profile-card">
+              <GoogleAuth />
+            </div>
+            <div className="mobile-profile-stats">
+              <div className="mobile-profile-stat">
+                <span className="mobile-profile-stat-label">总市值</span>
+                <span className="mobile-profile-stat-val">
+                  {meta.totalMarketCap > 0 ? formatMcap(meta.totalMarketCap) : "—"}
+                </span>
+              </div>
+              <div className="mobile-profile-stat">
+                <span className="mobile-profile-stat-label">全市场 24h</span>
+                <span className={`mobile-profile-stat-val ${changeClass(meta.avgChange24h)}`}>
+                  {changeStr(meta.avgChange24h)}
+                </span>
+              </div>
+              <div className="mobile-profile-stat">
+                <span className="mobile-profile-stat-label">上涨 / 下跌</span>
+                <span className="mobile-profile-stat-val">
+                  <span className="up">↑{meta.advancers}</span>{" "}
+                  <span className="down">↓{meta.decliners}</span>
+                </span>
+              </div>
+              <div className="mobile-profile-stat">
+                <span className="mobile-profile-stat-label">情绪指数</span>
+                <span className="mobile-profile-stat-val">
+                  {fgScore != null ? `${fgScore}% ${fgLabel}` : "—"}
+                </span>
+              </div>
+            </div>
+          </MobilePage>
         </div>
 
       </div>
@@ -658,6 +672,8 @@ export default function App() {
           情绪 {fgScore != null ? `${fgScore}%` : "—"} {fgLabel}
         </span>
       </footer>
+
+      <MobileTabBar active={mobileTab} onSelect={handleMobileTab} />
 
       {selectedStock && (
         <StockDetailModal
