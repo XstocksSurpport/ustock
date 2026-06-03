@@ -1,0 +1,11 @@
+cache/
+**/__pycache__/
+**/*.py
+**/*.csv
+agent-transcripts/
+terminals/
+.cursor/
+us-narrative-market/node_modules/
+us-narrative-market/public/filings/
+us-narrative-market/public/shareholders/
+us-narrative-market/public/logos/
