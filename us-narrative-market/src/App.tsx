@@ -118,6 +118,7 @@ export default function App() {
 
   const asideRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const skipExploreResetRef = useRef(false);
   const [boardHeight, setBoardHeight] = useState(0);
   const fearGreed = useFearGreed();
   const fgScore = fearGreed.score;
@@ -330,22 +331,52 @@ export default function App() {
     setSectorFilter((prev) => (prev === id ? null : id));
   }, []);
 
-  const handleMobileTab = useCallback((tab: MobileTabId) => {
-    setMobileTab(tab);
-    if (tab === "watchlist") {
-      setSectorFilter(WATCHLIST_FILTER_ID);
-      return;
-    }
-    if (tab === "explore") {
-      setSectorFilter((prev) => (prev === WATCHLIST_FILTER_ID ? null : prev));
-      requestAnimationFrame(() => searchInputRef.current?.focus());
-    }
+  const resetExploreState = useCallback(() => {
+    setSectorFilter(null);
+    setSearch("");
+    setColumnSort({ key: null, dir: null });
   }, []);
 
-  const onMobileSectorTap = useCallback((id: string) => {
-    setSectorFilter((prev) => (prev === id ? null : id));
-    setMobileTab("explore");
-  }, []);
+  const handleMobileTab = useCallback(
+    (tab: MobileTabId) => {
+      setMobileTab((prevTab) => {
+        if (prevTab === "explore" && tab !== "explore") {
+          resetExploreState();
+        }
+        if (prevTab === "explore" && tab === "explore") {
+          skipExploreResetRef.current = false;
+          resetExploreState();
+        }
+        return tab;
+      });
+
+      if (tab === "watchlist") {
+        setSectorFilter(WATCHLIST_FILTER_ID);
+        return;
+      }
+
+      if (tab !== "explore") return;
+
+      if (skipExploreResetRef.current) {
+        skipExploreResetRef.current = false;
+        requestAnimationFrame(() => searchInputRef.current?.focus());
+        return;
+      }
+
+      resetExploreState();
+      requestAnimationFrame(() => searchInputRef.current?.focus());
+    },
+    [resetExploreState],
+  );
+
+  const onMobileSectorTap = useCallback(
+    (id: string) => {
+      setSectorFilter(id);
+      skipExploreResetRef.current = true;
+      handleMobileTab("explore");
+    },
+    [handleMobileTab],
+  );
 
   const onMobileWatchlistTag = useCallback(() => {
     setSectorFilter(WATCHLIST_FILTER_ID);
@@ -527,6 +558,7 @@ export default function App() {
           onChange={setSearchValue}
           onClear={() => setSearchValue("")}
           onActivate={() => {
+            if (search.trim()) skipExploreResetRef.current = true;
             handleMobileTab("explore");
             requestAnimationFrame(() => searchInputRef.current?.focus());
           }}
